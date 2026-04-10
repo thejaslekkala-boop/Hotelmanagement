@@ -1,0 +1,132 @@
+from datetime import datetime
+
+class Hotel:
+    def __init__(self):
+        self.rooms = {
+            101: {'type': 'Single', 'price': 2000, 'status': 'Available', 'customer': None},
+            102: {'type': 'Double', 'price': 3000, 'status': 'Available', 'customer': None},
+            103: {'type': 'Deluxe', 'price': 5000, 'status': 'Available', 'customer': None},
+            104: {'type': 'Suite', 'price': 8000, 'status': 'Available', 'customer': None}
+        }
+        self.customers = {}
+        self.booking_id = 1
+
+    def display_rooms(self):
+        print("\n--- Room Details ---")
+        for r, d in self.rooms.items():
+            print(f"Room {r} | Type: {d['type']} | Price: {d['price']} | Status: {d['status']}")
+
+    def book_room(self):
+        try:
+            name = input("Enter Name: ")
+            phone = input("Enter Phone: ")
+
+            if not phone.isdigit() or len(phone) != 10:
+                raise ValueError("Invalid phone number")
+
+            room_no = int(input("Enter Room Number: "))
+
+            if room_no not in self.rooms:
+                raise KeyError("Invalid Room")
+
+            if self.rooms[room_no]['status'] == 'Booked':
+                raise Exception("Room already booked")
+
+            check_in = datetime.now()
+
+            self.rooms[room_no]['status'] = 'Booked'
+            self.rooms[room_no]['customer'] = name
+
+            self.customers[self.booking_id] = {
+                'name': name,
+                'phone': phone,
+                'room': room_no,
+                'price': self.rooms[room_no]['price'],
+                'check_in': check_in
+            }
+
+            print(f"Room {room_no} booked")
+            print(f"Booking ID: {self.booking_id}")
+            print(f"Check-in: {check_in.strftime('%Y-%m-%d %H:%M:%S')}")
+
+            self.booking_id += 1
+
+        except Exception as e:
+            print(e)
+
+    def check_out(self):
+        try:
+            room_no = int(input("Enter Room Number: "))
+
+            if room_no not in self.rooms:
+                raise KeyError("Invalid Room")
+
+            if self.rooms[room_no]['status'] == 'Available':
+                raise Exception("Room already empty")
+
+            for bid, d in list(self.customers.items()):
+                if d['room'] == room_no:
+                    check_in = d['check_in']
+                    check_out = datetime.now()
+
+                    duration = check_out - check_in
+                    days = duration.days
+                    hours = duration.seconds // 3600
+
+                    if days == 0 and hours == 0:
+                        hours = 1
+
+                    total_cost = (days * d['price']) + (hours * (d['price'] / 24))
+
+                    print("\n----- BILL -----")
+                    print(f"Name: {d['name']}")
+                    print(f"Room: {room_no}")
+                    print(f"Stay Duration: {days} days {hours} hours")
+                    print(f"Price per Day: {d['price']}")
+                    print(f"Total Amount: ₹{int(total_cost)}")
+                    print("----------------")
+
+                    del self.customers[bid]
+
+            self.rooms[room_no]['status'] = 'Available'
+            self.rooms[room_no]['customer'] = None
+
+            print(f"Room {room_no} checked out")
+
+        except Exception as e:
+            print(e)
+
+    def view_bookings(self):
+        print("\n--- Bookings ---")
+        if not self.customers:
+            print("No bookings")
+            return
+
+        for bid, d in self.customers.items():
+            print(f"ID: {bid} | Name: {d['name']} | Room: {d['room']}")
+
+def main():
+    hotel = Hotel()
+
+    while True:
+        print("\n1.View Rooms  2.Book  3.Checkout  4.Bookings  5.Exit")
+        ch = input("Enter choice: ")
+
+        try:
+            if ch == '1':
+                hotel.display_rooms()
+            elif ch == '2':
+                hotel.book_room()
+            elif ch == '3':
+                hotel.check_out()
+            elif ch == '4':
+                hotel.view_bookings()
+            elif ch == '5':
+                break
+            else:
+                raise ValueError("Invalid choice")
+        except Exception as e:
+            print(e)
+
+if __name__ == "__main__":
+    main()
